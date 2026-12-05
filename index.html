@@ -227,7 +227,7 @@ function render(){
 function card(r,inSchool){
   const mine=me&&r.uid===me,can=mine||isOwner;
   return `<article class="rv"><div class="head"><b>${inSchool?(r.date?esc(fmtDate(r.date)):'Visit'):esc(schoolName(r.school))}</b>${r.overall!=null?`<span><b class="isc">${fx(r.overall)}</b> overall</span>`:''}</div>
-  <div class="meta"><span class="pill">${esc(r.sport)}</span>${r.opp?`<span>vs ${esc(r.opp)}</span>`:''}${r.date&&!inSchool?`<span>${esc(fmtDate(r.date))}</span>`:''}${r.name||(typeof names!=='undefined'&&names[r.uid])?`<span>${esc(r.name||names[r.uid])}</span>`:''}</div>
+  <div class="meta"><span class="pill">${esc(r.sport)}</span>${r.opp?`<span>vs ${esc(r.opp)}</span>`:''}${r.date&&!inSchool?`<span>${esc(fmtDate(r.date))}</span>`:''}${r.name||(typeof names!=='undefined'&&names[r.uid])?`<span>Rated by ${esc(r.name||names[r.uid])}</span>`:''}</div>
   ${r.items.length?`<div class="its">${r.items.map(i=>`<div class="it"><b>${esc(i.name)}</b>${i.score!=null?`<span class="isc">${fx(i.score)}</span>`:''}${i.note?`<span class="inote">${esc(i.note)}</span>`:''}</div>`).join('')}</div>`:''}
   ${r.item?`<p class="item">Must get: ${esc(r.item)}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}
   ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}</article>`;
