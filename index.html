@@ -7,6 +7,7 @@
 <meta name="description" content="Concession stand ratings from southern Indiana high school football, basketball and baseball games.">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="The Concessions Report: new reviews" href="feed.xml">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -102,13 +103,15 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
 @media(max-width:600px){.row{grid-template-columns:32px minmax(0,1fr) 64px}.row .chips{grid-column:2/4;grid-row:2}}
 .about{background:var(--chip);border-top:6px solid var(--mus)}.about h2{font-size:30px;margin-bottom:10px}.about p{max-width:70ch;margin:0;font-size:17px}
 .top p a{color:#fff;font-weight:700}
-.top a.abt{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:6px;border-radius:999px;background:var(--mus);color:#1b1412;font-weight:700;font-size:17px;text-decoration:none}
+.top .abt{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:6px;border-radius:999px;background:var(--mus);color:#1b1412;font-weight:700;font-size:17px;text-decoration:none}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hbtns .abt{margin-top:0}.top .inst{border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;font:inherit;font-weight:700;font-size:17px}
+.steps{padding-left:1.3em}.steps li{margin:8px 0}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap hd">
   <div><h1>The Concessions <span>Report</span></h1>
-  <p><a class="abt" href="#about">About this site</a></p></div>
+  <p class="hbtns"><a class="abt" href="#about">About this site</a><button class="abt inst" id="installBtn" type="button" hidden>Add to Home Screen</button></p></div>
   
 </div></header>
 
@@ -259,6 +262,20 @@ function persist(){try{localStorage.setItem('sbs-f',JSON.stringify({sport:st.spo
 
 reviews=DATA.map(r=>clean('',String(r.id),{...r,at:Date.parse(r.at)||0})).filter(c=>c&&byId[c.school]);
 render();
+let deferredPrompt=null;
+const ib=$('installBtn');
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/.test(ua);
+if(!standalone()&&(isIOS||isAndroid||'onbeforeinstallprompt' in window))ib.hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(!standalone())ib.hidden=false});
+addEventListener('appinstalled',()=>{ib.hidden=true;deferredPrompt=null});
+ib.addEventListener('click',async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;return}
+  const steps=isIOS?['Tap the <b>Share</b> button (the square with an arrow) at the bottom of Safari, or at the top on iPad.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>.']
+    :isAndroid?['Tap the <b>⋮</b> menu at the top right of Chrome.','Tap <b>Add to Home screen</b> (or <b>Install app</b>).','Tap <b>Add</b> or <b>Install</b>.']
+    :['In Chrome or Edge, click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install</b>.'];
+  openSheet(`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">Add to Home Screen</h2><ol class="steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${isIOS?'<p class="sub">On iPhone this works from Safari. In another browser, open this page in Safari first.</p>':''}`);
+});
 }
 </script>
 </body>
