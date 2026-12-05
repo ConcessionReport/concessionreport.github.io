@@ -1,0 +1,19 @@
+name: Push alert for new reviews
+on:
+  push:
+    branches: [main]
+    paths: [ratings.json]
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Send OneSignal push for new reviews by Administration
+        env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python3 .github/scripts/notify.py
