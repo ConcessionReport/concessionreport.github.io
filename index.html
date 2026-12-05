@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snack Bar Scores</title>
+<meta name="description" content="Concession stand ratings from southern Indiana high school football, basketball and baseball games.">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snack Bar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap">
+<style>
+/*
+VOICE: Friday-night bleachers, friendly and quick; a fan's guide, not a corporate dashboard.
+IDEA: the concession stand's own menu board: big block letters, scores posted like prices.
+PICTURE: the live leaderboard of stands is the picture, under a modest ketchup-red header band.
+COLOUR and TYPE: ketchup red #c8102e dominant, mustard #f4b400 accent, paper white / warm charcoal; Anton titles, Barlow body.
+LAYOUT: header band, filter row, leaderboard + recent ratings side by side; stacks under 900px; school detail and rating form in an overlay sheet.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#16110f);--card:light-dark(#ffffff,#221a17);--ink:light-dark(#1b1412,#f6efe8);--mute:light-dark(#6b5d57,#b9aaa2);
+--line:light-dark(#eadfd6,#3a2e2a);--red:#c8102e;--redk:light-dark(#a50d26,#ff5a6e);--mus:#f4b400;--musk:light-dark(#8a6400,#f4b400);--chip:light-dark(#f6eee7,#2c2320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em;text-wrap:balance}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:repeating-linear-gradient(90deg,#fff 0 28px,var(--red) 28px 56px);opacity:.9}
+.wrap{max-width:1240px;margin:0 auto}
+.hd{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(38px,6vw,64px)}
+.top h1 span{color:var(--mus)}
+.top p{margin:8px 0 0;max-width:60ch;font-size:17px;color:#ffe9ec}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--mus);color:#1b1412;font-weight:700;cursor:pointer;font-size:17px}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.row:focus-visible,.stars label:focus-within{outline:3px solid var(--mus);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input,textarea{min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 12px}
+textarea{padding:10px 12px;min-height:80px;width:100%;resize:vertical}
+.search{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 150px 76px;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.row:first-child{border-top:0}.row:hover{background:var(--chip)}
+.rk{font-family:Anton,sans-serif;font-size:24px;color:var(--mute);text-align:center}
+.row:nth-child(1) .rk{color:var(--musk)}
+.nm{font-weight:700;font-size:18px;line-height:1.2}.sub{color:var(--mute);font-size:14px}
+.bars{display:grid;gap:4px}.bar{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.bar i{display:block;height:7px;border-radius:4px;background:var(--chip);overflow:hidden}.bar i b{display:block;height:100%;background:var(--red)}
+.sc{font-family:Anton,sans-serif;font-size:34px;text-align:right;white-space:nowrap}.sc small{display:block;font:600 13px Barlow,sans-serif;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:32px minmax(0,1fr) 64px}.row .bars{display:none}.sc{font-size:28px}}
+.empty{padding:28px 20px;color:var(--mute);text-align:center}
+.side h2{font-size:28px;margin-bottom:12px}
+.feed{display:grid;gap:12px}
+.rv{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.rv .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--mute)}
+.rv .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rv .head b{font-size:17px}.pill{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--chip);font-size:13px;font-weight:600;color:var(--ink)}
+.stars-s{color:var(--musk);letter-spacing:1px;white-space:nowrap;font-size:15px}
+.rv p{margin:6px 0 0}.rv .item{font-weight:600}
+.lnk{background:none;border:0;padding:0;color:var(--redk);font-weight:600;cursor:pointer;text-decoration:underline;min-height:32px}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.unr{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}.unr button{min-height:40px}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto;z-index:10}
+.ov.on{display:flex}
+.sheet{background:var(--bg);border-radius:18px;max-width:680px;width:100%;padding:clamp(18px,4vw,32px);box-shadow:0 20px 60px rgb(0 0 0/.35);border-top:10px solid var(--red)}
+.sheet h2{font-size:clamp(28px,5vw,40px)}
+.sheet .x{float:right;margin:-6px -6px 0 12px}
+.fld{display:grid;gap:6px;margin-top:16px}.fld>span{font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.stars{display:flex;gap:6px;flex-wrap:wrap}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.stars input:checked+span{color:#1b1412}.stars label:has(input:checked){background:var(--mus);border-color:var(--mus);color:#1b1412}
+.dim{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
+@media(max-width:600px){.dim{grid-template-columns:minmax(0,1fr)}}
+.dim small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.big{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.big .sc{font-size:64px;text-align:left}
+.sp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.sp div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}.sp b{font-family:Anton,sans-serif;font-size:26px;font-weight:400;display:block}
+.its{display:grid;gap:4px;margin-top:8px}.it{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--mute)}.it b{color:var(--ink);font-size:15px}.isc{font-family:Anton,sans-serif;color:var(--redk);font-size:16px}.inote{flex-basis:100%;white-space:pre-line;color:var(--ink);font-size:15px}
+.itrow{border:2px dashed var(--line);border-radius:12px;padding:10px;display:grid;gap:4px;margin-bottom:8px}.itrow>input{width:100%}
+.dim.sm{grid-template-columns:90px minmax(0,1fr);margin-top:4px}.dim.sm label{min-width:40px;min-height:40px}
+.msg{margin-top:14px;font-weight:600;color:var(--redk);min-height:1.5em}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.ich{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}.ich b{color:var(--redk)}
+.row{grid-template-columns:44px minmax(0,1fr) minmax(0,1.2fr) 76px}.irow{grid-template-columns:44px minmax(0,1fr) 76px}
+@media(max-width:600px){.row{grid-template-columns:32px minmax(0,1fr) 64px}.row .chips{grid-column:2/4;grid-row:2}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap hd">
+  <div><h1>Snack Bar <span>Scores</span></h1>
+  <p>Ratings of the concession stands at southern Indiana high school football, basketball and baseball games.</p></div>
+  
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="filters" role="toolbar" aria-label="Filters">
+    <div id="sports" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <select id="county" aria-label="County"></select>
+    <input id="q" class="search" type="search" placeholder="Search schools or towns" aria-label="Search schools">
+  </div>
+  <div class="grid">
+    <section aria-labelledby="lbh">
+      <h2 id="lbh" style="font-size:30px;margin-bottom:12px">Stands</h2>
+      <div class="board" id="board"><div class="empty">Loading ratings…</div></div>
+      <details class="more" id="unratedBox"><summary id="unratedSum">Not rated yet</summary><div class="unr" id="unrated"></div></details>
+      <p class="note">Scores are out of 10, one per item. Stands with an overall score are ranked first.</p>
+      <h2 style="font-size:30px;margin:28px 0 12px">Top items</h2>
+      <div class="board" id="topItems"></div>
+    </section>
+    <aside class="side" aria-labelledby="rh">
+      <h2 id="rh">Latest from the stands</h2>
+      <div class="feed" id="feed"></div>
+      <p class="note" id="status"></p>
+    </aside>
+  </div>
+</div></main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const SCHOOLS=[
+["Evansville Bosse","Evansville","Vanderburgh"],["Evansville Central","Evansville","Vanderburgh"],["Evansville Harrison","Evansville","Vanderburgh"],["Evansville Memorial","Evansville","Vanderburgh"],["Evansville North","Evansville","Vanderburgh"],["Evansville Reitz","Evansville","Vanderburgh"],["Mater Dei","Evansville","Vanderburgh"],
+["Castle","Newburgh","Warrick"],["Boonville","Boonville","Warrick"],["Tecumseh","Lynnville","Warrick"],
+["Mount Vernon","Mount Vernon","Posey"],["North Posey","Poseyville","Posey"],
+["Gibson Southern","Fort Branch","Gibson"],["Princeton","Princeton","Gibson"],["Wood Memorial","Oakland City","Gibson"],["Pike Central","Petersburg","Pike"],
+["Heritage Hills","Lincoln City","Spencer"],["South Spencer","Rockport","Spencer"],
+["Jasper","Jasper","Dubois"],["Southridge","Huntingburg","Dubois"],["Forest Park","Ferdinand","Dubois"],["Northeast Dubois","Dubois","Dubois"],
+["Tell City","Tell City","Perry"],["Perry Central","Leopold","Perry"],["Cannelton","Cannelton","Perry"],
+["Washington","Washington","Daviess"],["Barr-Reeve","Montgomery","Daviess"],["North Daviess","Elnora","Daviess"],
+["Vincennes Lincoln","Vincennes","Knox"],["Vincennes Rivet","Vincennes","Knox"],["North Knox","Bicknell","Knox"],["South Knox","Vincennes","Knox"],
+["Loogootee","Loogootee","Martin"],["Shoals","Shoals","Martin"],
+["Paoli","Paoli","Orange"],["Springs Valley","French Lick","Orange"],["Crawford County","Marengo","Crawford"],
+["Corydon Central","Corydon","Harrison"],["North Harrison","Ramsey","Harrison"],["South Central","Elizabeth","Harrison"],["Lanesville","Lanesville","Harrison"],
+["New Albany","New Albany","Floyd"],["Floyd Central","Floyds Knobs","Floyd"],
+["Jeffersonville","Jeffersonville","Clark"],["Providence","Clarksville","Clark"],["Clarksville","Clarksville","Clark"],["Charlestown","Charlestown","Clark"],["Silver Creek","Sellersburg","Clark"],["Borden","Borden","Clark"],["Henryville","Henryville","Clark"],
+["Scottsburg","Scottsburg","Scott"],["Austin","Austin","Scott"],
+["Salem","Salem","Washington"],["Eastern (Pekin)","Pekin","Washington"],["West Washington","Campbellsburg","Washington"],
+["Madison Consolidated","Madison","Jefferson"],["Southwestern (Hanover)","Hanover","Jefferson"],
+["Seymour","Seymour","Jackson"],["Brownstown Central","Brownstown","Jackson"],["Columbus North","Columbus","Bartholomew"],["Columbus East","Columbus","Bartholomew"],
+["Bedford North Lawrence","Bedford","Lawrence"],["Mitchell","Mitchell","Lawrence"],["Orleans","Orleans","Orange"],
+["Bloomington South","Bloomington","Monroe"],["Bloomington North","Bloomington","Monroe"],["Edgewood","Ellettsville","Monroe"],["Bloomington Lighthouse Christian","Bloomington","Monroe"]
+].map(([n,t,c])=>({id:n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),n,t,c}));
+const SPORTS=["Football","Basketball","Baseball"];
+const IDIMS=[["portion","Portion"],["flavor","Flavor"],["done","Doneness"]];
+const DIMS=[["food","Food","Taste, freshness, how hot"],["value","Value","Prices for what you get"],["speed","Speed","How fast the line moves"],["staff","Friendly","Volunteers and service"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const dv=(rs,k)=>avg(rs.map(r=>r[k]).filter(v=>v!=null));
+const clamp=v=>{v=Math.round(Number(v));return v>=1&&v<=5?v:null};
+const byId=Object.fromEntries(SCHOOLS.map(s=>[s.id,s]));
+const DATA=[{"id": "r1bsbb1204", "at": "2026-12-04T23:26:00Z", "school": "bloomington-south", "sport": "Basketball", "date": "2026-12-04", "reviewer": "Michael", "note": "Boys basketball.", "items": [{"name": "Popcorn", "score": 6.7, "note": "Enormous portion. Always appreciate a bag over a box, and a brown bag over a white one. Oil and salt were perfect, which is a big part of the battle. Bag was appropriately oil stained and a napkin is a good idea to have handy. Again all features not bugs. That having been said my particular bag was a little overcooked, which hurt the texture, tenderness, size and appearance of the popped kernel. Not so bad you couldn't eat it, but not optimal at all.\n\nNote: The machine broke later that night and speculation was rampant that it could have been malfunctioning leading up to that possibly affecting popper cook times or heat. At some point around halftime of the varsity game (my bag was from first half of JV) It was either fixed or another, possibly smaller, machine came online. I was offered a sample from this bag and it was well cooked with better kernel formation and color. The bag still had promising oil stainings, but salt/oil combo did not land as well as the first bag. Either way you don't get mulligans in this game and score is unchanged."}, {"name": "Hot dog", "score": 7.3, "note": "Not the slim dogs some places serve, but not a jumbo either. Good color with some browning. Didn't notice how it was cooked, but it didn't seem to be crock pot. Prepackaged in foil, so it steamed into the bun: not my preference, though I appreciate the consistency, and it makes a good snap very hard. A lot of places go this way for efficiency; made to order off a roller is ideal. Seasoning packet was good. 7.3, with about an 8 being as high as a prep and size like this could go."}]}];
+let st={sport:"All",county:"All",q:""},reviews=[];const me=null,isOwner=false;
+
+
+$('sports').innerHTML=["All",...SPORTS].map(s=>`<button class="chip" type="button" data-s="${s}" aria-pressed="${s==='All'}">${s==='All'?'All sports':s}</button>`).join('');
+const counties=[...new Set(SCHOOLS.map(s=>s.c))].sort();
+$('county').innerHTML=`<option value="All">All counties</option>`+counties.map(c=>`<option>${c}</option>`).join('');
+try{const sv=JSON.parse(localStorage.getItem('sbs-f')||'{}');if(SPORTS.includes(sv.sport))st.sport=sv.sport;if(counties.includes(sv.county))st.county=sv.county}catch(e){}
+$('county').value=st.county;
+
+function clean(uid,rid,r){
+  if(!r||typeof r!=='object')return null;
+  const sc=v=>{const n=Number(v);return v!=null&&v!==''&&n>=0&&n<=10?Math.round(n*10)/10:null};
+  const o={uid,rid,school:String(r.school||'').slice(0,80),sport:SPORTS.includes(r.sport)?r.sport:null,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:'',opp:String(r.opp||'').slice(0,60),item:String(r.item||'').slice(0,80),note:String(r.note||'').slice(0,600),name:String(r.reviewer||'').slice(0,40).trim(),at:Number(r.at)||0,overall:sc(r.overall)};
+  if(!o.school||!o.sport)return null;
+  o.items=(Array.isArray(r.items)?r.items:[]).slice(0,8).map(i=>({name:String(i?.name||'').slice(0,60).trim(),note:String(i?.note||'').slice(0,1500),score:sc(i?.score)})).filter(x=>x.name);
+  if(!o.items.length&&o.overall==null&&!o.note)return null;
+  o.when=o.date?Date.parse(o.date+'T12:00:00')||o.at:o.at;
+  return o;
+}
+const schoolName=id=>byId[id]?.n||id;
+const fx=n=>n.toFixed(1);
+const fmtDate=d=>{if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+function filtered(){return reviews.filter(r=>st.sport==='All'||r.sport===st.sport)}
+function match(id){const s=byId[id]||{n:id,t:'',c:''};const q=st.q.trim().toLowerCase();
+  return (st.county==='All'||s.c===st.county)&&(!q||(s.n+' '+s.t).toLowerCase().includes(q))}
+function stands(list){
+  const g={};for(const r of list)(g[r.school]??=[]).push(r);
+  return Object.entries(g).map(([id,rs])=>{rs.sort((a,b)=>b.when-a.when||b.at-a.at);const withO=rs.find(r=>r.overall!=null);
+    return {id,rs,overall:withO?withO.overall:null,items:rs.flatMap(r=>r.items.filter(i=>i.score!=null)),last:rs[0].when}});
+}
+function render(){
+  document.querySelectorAll('#sports .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
+  const list=filtered().filter(r=>match(r.school));
+  const S=stands(list).sort((a,b)=>(b.overall??-1)-(a.overall??-1)||b.last-a.last);
+  $('lbh').textContent=st.sport==='All'?'Stands':'Stands at '+st.sport.toLowerCase()+' games';
+  let rank=0;
+  $('board').innerHTML=S.length?S.map(s=>{const sc=byId[s.id];const its=[...s.items].sort((a,b)=>b.score-a.score);return `<button class="row" type="button" data-id="${esc(s.id)}">
+    <span class="rk">${s.overall!=null?++rank:''}</span>
+    <span><span class="nm">${esc(schoolName(s.id))}</span><br><span class="sub">${esc(sc?sc.t+', '+sc.c+' Co.':'')} · ${s.rs.length} visit${s.rs.length>1?'s':''}</span></span>
+    <span class="chips">${its.slice(0,4).map(i=>`<span class="ich">${esc(i.name)} <b>${fx(i.score)}</b></span>`).join('')}${its.length>4?`<span class="ich">+${its.length-4} more</span>`:''}</span>
+    <span class="sc">${s.overall!=null?`${fx(s.overall)}<small>overall</small>`:''}</span></button>`}).join('')
+    :`<div class="empty">${reviews.length?'No rated stands match these filters.':'No ratings yet.'}</div>`;
+  const items=list.flatMap(r=>r.items.filter(i=>i.score!=null).map(i=>({...i,r}))).sort((a,b)=>b.score-a.score||b.r.when-a.r.when).slice(0,10);
+  $('topItems').innerHTML=items.length?items.map((x,n)=>`<button class="row irow" type="button" data-id="${esc(x.r.school)}"><span class="rk">${n+1}</span><span><span class="nm">${esc(x.name)}</span><br><span class="sub">${esc(schoolName(x.r.school))} · ${esc(x.r.sport)}${x.r.date?' · '+esc(fmtDate(x.r.date)):''}</span></span><span class="sc">${fx(x.score)}</span></button>`).join(''):`<div class="empty">No scored items yet.</div>`;
+  const rated=new Set(S.map(s=>s.id));
+  const un=SCHOOLS.filter(s=>!rated.has(s.id)&&match(s.id));
+  $('unratedSum').textContent=`Not rated yet${st.sport==='All'?'':' for '+st.sport.toLowerCase()} (${un.length})`;
+  $('unrated').innerHTML=un.map(s=>`<button class="chip" type="button" data-id="${s.id}">${esc(s.n)}</button>`).join('');
+  const fd=[...list].sort((a,b)=>b.at-a.at).slice(0,8);
+  $('feed').innerHTML=fd.length?fd.map(r=>card(r)).join(''):`<div class="rv"><p style="margin:0;color:var(--mute)">New ratings will show up here.</p></div>`;
+  if(sheetSchool)openSchool(sheetSchool,true);
+}
+function card(r,inSchool){
+  const mine=me&&r.uid===me,can=mine||isOwner;
+  return `<article class="rv"><div class="head"><b>${inSchool?esc(r.sport):esc(schoolName(r.school))}</b>${r.overall!=null?`<span><b class="isc">${fx(r.overall)}</b> overall</span>`:''}</div>
+  <div class="meta">${inSchool?'':`<span class="pill">${esc(r.sport)}</span>`}${r.opp?`<span>vs ${esc(r.opp)}</span>`:''}${r.date?`<span>${esc(fmtDate(r.date))}</span>`:''}${r.name||(typeof names!=='undefined'&&names[r.uid])?`<span>${esc(r.name||names[r.uid])}</span>`:''}</div>
+  ${r.items.length?`<div class="its">${r.items.map(i=>`<div class="it"><b>${esc(i.name)}</b>${i.score!=null?`<span class="isc">${fx(i.score)}</span>`:''}${i.note?`<span class="inote">${esc(i.note)}</span>`:''}</div>`).join('')}</div>`:''}
+  ${r.item?`<p class="item">Must get: ${esc(r.item)}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}
+  ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}</article>`;
+}
+let sheetSchool=null,lastFocus=null;
+function openSheet(html){lastFocus=document.activeElement;$('sheet').innerHTML=html;$('ov').classList.add('on');document.body.style.overflow='hidden';const f=$('sheet').querySelector('select,input,button.x');f&&f.focus()}
+function closeSheet(){$('ov').classList.remove('on');sheetSchool=null;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function openSchool(id,refresh){
+  sheetSchool=id;const s=byId[id];const all=reviews.filter(r=>r.school===id).sort((a,b)=>b.when-a.when||b.at-a.at);
+  const o=all.find(r=>r.overall!=null);
+  const html=`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${esc(schoolName(id))}</h2>
+  <div class="sub">${esc(s?s.t+', '+s.c+' County':'')}</div>
+  ${o?`<div class="big"><span class="sc">${fx(o.overall)}</span><span class="sub">overall, ${esc(o.sport.toLowerCase())}${o.date?', '+esc(fmtDate(o.date)):''}</span></div>`:''}
+  ${all.length?`<div class="feed" style="margin-top:16px">${all.map(r=>card(r,true)).join('')}</div>`:`<p>This stand hasn’t been rated yet.</p>`}
+  `;
+  if(refresh&&$('ov').classList.contains('on')){$('sheet').innerHTML=html}else openSheet(html);
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.s){st.sport=t.dataset.s;persist();render()}
+  else if(t.dataset.close!==undefined)closeSheet();
+  else if(t.dataset.id)openSchool(t.dataset.id);
+});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeSheet()});
+$('county').addEventListener('change',e=>{st.county=e.target.value;persist();render()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+function persist(){try{localStorage.setItem('sbs-f',JSON.stringify({sport:st.sport,county:st.county}))}catch(e){}}
+
+reviews=DATA.map(r=>clean('',String(r.id),{...r,at:Date.parse(r.at)||0})).filter(c=>c&&byId[c.school]);
+render();
+}
+</script>
+</body>
+</html>
