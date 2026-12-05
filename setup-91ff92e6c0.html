@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apply to Review | The Concessions Report</title>
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#16110f);--card:light-dark(#fff,#221a17);--ink:light-dark(#1b1412,#f6efe8);--mute:light-dark(#6b5d57,#b9aaa2);--line:light-dark(#eadfd6,#3a2e2a);--red:#c8102e;--redk:light-dark(#a50d26,#ff5a6e);--mus:#f4b400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+.top{background:var(--red);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px);position:relative}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:repeating-linear-gradient(90deg,#fff 0 28px,var(--red) 28px 56px);opacity:.9}
+.top a{color:#fff;font-weight:700}
+.top h1{font-size:clamp(34px,6vw,56px);margin-top:10px}.top h1 span{color:var(--mus)}
+main{max-width:640px;margin:0 auto;padding:clamp(24px,4vw,48px) 16px 64px}
+.lead{font-size:17px;margin:0 0 8px}
+form{display:grid;gap:18px;margin-top:20px}
+label{display:grid;gap:6px;font-weight:700}
+label small{font-weight:400;color:var(--mute)}
+input,textarea{font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+textarea{min-height:180px;resize:vertical}
+input[type=file]{padding:10px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+button{min-height:48px;border:0;border-radius:10px;background:var(--mus);color:#1b1412;font:inherit;font-weight:700;font-size:18px;cursor:pointer;justify-self:start;padding:0 24px}
+.msg{color:var(--redk);font-weight:600;min-height:1.5em;margin:0}
+.fine{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><a href="./">← Back to The Concessions Report</a><h1>Apply to become a <span>reviewer</span></h1></header>
+<main>
+<p class="lead">Think you have the palate and the discipline to judge a high school concession stand without mulligans? Send us your resume and tell us about your food and beverage credentials.</p>
+<div style="background:#fff3c4;color:#1b1412;border-radius:12px;padding:14px 16px;margin-top:16px"><b>One-time setup page.</b> Type the email that should receive applications, then send one test application below.<br><input id="dest" type="email" placeholder="Email that receives applications" style="margin-top:8px"></div>
+<form id="f" action="#" method="POST" enctype="multipart/form-data">
+  <input type="hidden" name="_subject" value="New reviewer application: The Concessions Report">
+  <input type="hidden" name="_next" value="https://concessionreport.github.io/apply-thanks.html">
+  <input type="hidden" name="_template" value="table">
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+  <label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+  <label>Email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+  <label>Phone <small>(optional)</small><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+  <label>Your credentials<small>Food and beverage experience, the stands you know best, and why you'd be a fair, exacting critic.</small><textarea name="credentials" required maxlength="5000"></textarea></label>
+  <label>Resume <small>(PDF or Word, up to 10 MB)</small><input id="resume" name="attachment" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></label>
+  <p class="msg" id="msg" role="status"></p>
+  <button type="submit">Submit application</button>
+  <p class="fine">Your application goes by email to the site's administration. It isn't published or shared.</p>
+</form>
+</main>
+<script>
+{
+const f=document.getElementById('f'),m=document.getElementById('msg'),r=document.getElementById('resume');
+f.addEventListener('submit',e=>{
+  const file=r.files[0];
+  if(file&&file.size>10*1024*1024){e.preventDefault();m.textContent='That file is over 10 MB. Please attach a smaller version.';return}
+  const d=document.getElementById('dest').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d)){e.preventDefault();m.textContent='Type the receiving email at the top first.';return}
+  f.action='https://formsubmit.co/'+encodeURIComponent(d);
+  m.textContent='Sending…';
+});
+}
+</script>
+</body>
+</html>
