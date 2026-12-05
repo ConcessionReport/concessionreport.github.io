@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"b806b139-62cc-4a01-9500-8a957d39413e"});window.__os=OneSignal;document.dispatchEvent(new Event('os-ready'))});</script>
+<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){try{await OneSignal.init({appId:"b806b139-62cc-4a01-9500-8a957d39413e"});window.__os=OneSignal;document.dispatchEvent(new Event('os-ready'))}catch(e){window.__osErr=String(e&&e.message||e)}});</script>
 <link rel="alternate" type="application/atom+xml" title="The Concessions Report: new reviews" href="feed.xml">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -290,8 +290,12 @@ document.addEventListener('os-ready',syncNotify);syncNotify();
 const notifyMsg=(t,b)=>openSheet(`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${t}</h2><p>${b}</p>`);
 nb.addEventListener('click',async()=>{
   if(isIOS&&!standalone()){installSheet('Get notified on iPhone','Apple only allows notifications from sites added to the home screen. Add it first, then open The Concessions Report from your home screen and tap <b>Notify me of new reviews</b> again.');return}
+  if(location.origin!=='https://concessionreport.github.io'){notifyMsg('Open the new address','Notifications only work at <b>concessionreport.github.io</b>. Open that address, then add it to your home screen again (and delete the old icon).');return}
+  nb.textContent='Starting…';
+  for(let i=0;i<40&&!window.__os&&!window.__osErr;i++)await new Promise(r=>setTimeout(r,250));
+  nb.textContent='Notify me of new reviews';
   const OS=window.__os;
-  if(!OS){notifyMsg('One moment','Notifications are still loading. Try again in a few seconds. If it keeps happening, a content blocker may be stopping them.');return}
+  if(!OS){notifyMsg('Notifications couldn’t start',window.__osErr?'The notification service reported: '+esc(window.__osErr):(typeof OneSignalDeferred!=='undefined'&&!window.OneSignal?'The notification service didn’t load. A content blocker or private-relay setting may be stopping it. Turn it off for this site and try again.':'The notification service is taking too long to start. Close the app fully, reopen it, and try again.'));return}
   try{if(!OS.Notifications.isPushSupported()){notifyMsg('Not available here','This browser doesn’t support notifications. Try Chrome, or Safari from your home screen on iPhone.');return}
     await OS.User.PushSubscription.optIn();
     setTimeout(syncNotify,800);
