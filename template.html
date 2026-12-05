@@ -7,6 +7,8 @@
 <meta name="description" content="Concession stand ratings from southern Indiana high school football, basketball and baseball games.">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"b806b139-62cc-4a01-9500-8a957d39413e"});window.__os=OneSignal;document.dispatchEvent(new Event('os-ready'))});</script>
 <link rel="alternate" type="application/atom+xml" title="The Concessions Report: new reviews" href="feed.xml">
 <link rel="icon" type="image/png" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -105,13 +107,15 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
 .top p a{color:#fff;font-weight:700}
 .top .abt{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:6px;border-radius:999px;background:var(--mus);color:#1b1412;font-weight:700;font-size:17px;text-decoration:none}
 .hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hbtns .abt{margin-top:0}.top .inst{border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;font:inherit;font-weight:700;font-size:17px}
+.top .inst:disabled{opacity:.85;cursor:default}
+@media(max-width:600px){.top .abt{font-size:15px;padding:0 14px}}
 .steps{padding-left:1.3em}.steps li{margin:8px 0}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap hd">
   <div><h1>The Concessions <span>Report</span></h1>
-  <p class="hbtns"><a class="abt" href="#about">About this site</a><button class="abt inst" id="installBtn" type="button" hidden>Add to Home Screen</button></p></div>
+  <p class="hbtns"><a class="abt" href="#about">About this site</a><button class="abt inst" id="notifyBtn" type="button">Notify me of new reviews</button><button class="abt inst" id="installBtn" type="button" hidden>Add to Home Screen</button></p></div>
   
 </div></header>
 
@@ -269,12 +273,30 @@ const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platf
 if(!standalone()&&(isIOS||isAndroid||'onbeforeinstallprompt' in window))ib.hidden=false;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(!standalone())ib.hidden=false});
 addEventListener('appinstalled',()=>{ib.hidden=true;deferredPrompt=null});
-ib.addEventListener('click',async()=>{
-  if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;return}
+function installSheet(title,lead){
   const steps=isIOS?['Tap the <b>Share</b> button (the square with an arrow) at the bottom of Safari, or at the top on iPad.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>.']
     :isAndroid?['Tap the <b>⋮</b> menu at the top right of Chrome.','Tap <b>Add to Home screen</b> (or <b>Install app</b>).','Tap <b>Add</b> or <b>Install</b>.']
     :['In Chrome or Edge, click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install</b>.'];
-  openSheet(`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">Add to Home Screen</h2><ol class="steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${isIOS?'<p class="sub">On iPhone this works from Safari. In another browser, open this page in Safari first.</p>':''}`);
+  openSheet(`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${title}</h2>${lead?`<p>${lead}</p>`:''}<ol class="steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${isIOS?'<p class="sub">On iPhone this works from Safari. In another browser, open this page in Safari first.</p>':''}`);
+}
+ib.addEventListener('click',async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;return}
+  installSheet('Add to Home Screen','');
+});
+const nb=$('notifyBtn');
+const setOn=()=>{nb.textContent='Notifications on ✓';nb.disabled=true};
+const syncNotify=()=>{try{if(window.__os&&window.__os.User.PushSubscription.optedIn)setOn()}catch(e){}};
+document.addEventListener('os-ready',syncNotify);syncNotify();
+const notifyMsg=(t,b)=>openSheet(`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${t}</h2><p>${b}</p>`);
+nb.addEventListener('click',async()=>{
+  if(isIOS&&!standalone()){installSheet('Get notified on iPhone','Apple only allows notifications from sites added to the home screen. Add it first, then open The Concessions Report from your home screen and tap <b>Notify me of new reviews</b> again.');return}
+  const OS=window.__os;
+  if(!OS){notifyMsg('One moment','Notifications are still loading. Try again in a few seconds. If it keeps happening, a content blocker may be stopping them.');return}
+  try{if(!OS.Notifications.isPushSupported()){notifyMsg('Not available here','This browser doesn’t support notifications. Try Chrome, or Safari from your home screen on iPhone.');return}
+    await OS.User.PushSubscription.optIn();
+    setTimeout(syncNotify,800);
+    if(OS.Notifications.permission===false&&Notification.permission==='denied')notifyMsg('Notifications are blocked','Your browser is blocking notifications for this site. Turn them on in your browser or phone settings, then try again.');
+  }catch(e){notifyMsg('Something went wrong','Couldn’t turn on notifications. Please try again.')}
 });
 }
 </script>
