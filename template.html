@@ -193,7 +193,7 @@ function clean(uid,rid,r){
   const sc=v=>{const n=Number(v);return v!=null&&v!==''&&n>=0&&n<=10?Math.round(n*10)/10:null};
   const o={uid,rid,school:String(r.school||'').slice(0,80),sport:SPORTS.includes(r.sport)?r.sport:null,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:'',opp:String(r.opp||'').slice(0,60),item:String(r.item||'').slice(0,80),note:String(r.note||'').slice(0,600),name:String(r.reviewer||'').slice(0,40).trim(),at:Number(r.at)||0,overall:sc(r.overall)};
   if(!o.school||!o.sport)return null;
-  o.items=(Array.isArray(r.items)?r.items:[]).slice(0,8).map(i=>({name:String(i?.name||'').slice(0,60).trim(),note:String(i?.note||'').slice(0,1500),score:sc(i?.score)})).filter(x=>x.name);
+  o.items=(Array.isArray(r.items)?r.items:[]).slice(0,8).map(i=>({name:String(i?.name||'').slice(0,60).trim(),note:String(i?.note||'').slice(0,5000),score:sc(i?.score)})).filter(x=>x.name);
   if(!o.items.length&&o.overall==null&&!o.note)return null;
   o.when=o.date?Date.parse(o.date+'T12:00:00')||o.at:o.at;
   return o;
