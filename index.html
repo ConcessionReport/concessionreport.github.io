@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snack Bar Scores</title>
+<title>The Concessions Report</title>
 <meta name="description" content="Concession stand ratings from southern Indiana high school football, basketball and baseball games.">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Snack Bar">
+<meta name="apple-mobile-web-app-title" content="Concessions">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap">
@@ -107,7 +107,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
 </head>
 <body>
 <header class="band top"><div class="wrap hd">
-  <div><h1>Snack Bar <span>Scores</span></h1>
+  <div><h1>The Concessions <span>Report</span></h1>
   <p><a class="abt" href="#about">About this site</a></p></div>
   
 </div></header>
@@ -120,7 +120,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
   </div>
   <div class="grid">
     <section aria-labelledby="lbh">
-      <h2 id="lbh" style="font-size:30px;margin-bottom:12px">Stands</h2>
+      <h2 id="lbh" style="font-size:30px;margin-bottom:12px">Concession Standings</h2>
       <div class="board" id="board"><div class="empty">Loading ratings…</div></div>
       <details class="more" id="unratedBox"><summary id="unratedSum">Not rated yet</summary><div class="unr" id="unrated"></div></details>
       <p class="note">Scores are out of 10, one per item. Stands with an overall score are ranked first.</p>
@@ -206,7 +206,7 @@ function render(){
   document.querySelectorAll('#sports .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
   const list=filtered().filter(r=>match(r.school));
   const S=stands(list).sort((a,b)=>(b.overall??-1)-(a.overall??-1)||b.last-a.last);
-  $('lbh').textContent=st.sport==='All'?'Stands':'Stands at '+st.sport.toLowerCase()+' games';
+  $('lbh').textContent=st.sport==='All'?'Concession Standings':'Concession Standings: '+st.sport;
   let rank=0;
   $('board').innerHTML=S.length?S.map(s=>{const sc=byId[s.id];const its=[...s.items].sort((a,b)=>b.score-a.score);return `<button class="row" type="button" data-id="${esc(s.id)}">
     <span class="rk">${s.overall!=null?++rank:''}</span>

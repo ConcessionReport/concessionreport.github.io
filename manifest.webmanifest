@@ -1,6 +1,6 @@
 {
-  "name": "Snack Bar Scores",
-  "short_name": "Snack Bar",
+  "name": "The Concessions Report",
+  "short_name": "Concessions",
   "description": "Concession stand ratings from southern Indiana high school football, basketball and baseball games.",
   "start_url": "./",
   "scope": "./",

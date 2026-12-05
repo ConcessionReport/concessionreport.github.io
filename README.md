@@ -1,4 +1,4 @@
-# Snack Bar Scores
+# The Concessions Report
 
 Concession stand ratings from southern Indiana high school football, basketball and baseball games.
 
