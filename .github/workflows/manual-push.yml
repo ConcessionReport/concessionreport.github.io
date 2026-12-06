@@ -33,11 +33,19 @@ jobs:
           key = os.environ.get("KEY", "").strip()
           if not key: print("ONESIGNAL_API_KEY secret is missing"); sys.exit(1)
           h = {"Authorization": "Key " + key, "Content-Type": "application/json"}
-          def call(url, data=None):
-              req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None, headers=h, method="POST" if data else "GET")
+          def call1(url, data, scheme):
+              hh = dict(h, Authorization=scheme + " " + key)
+              req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None, headers=hh, method="POST" if data else "GET")
               try:
                   with urllib.request.urlopen(req, timeout=30) as r: return r.status, r.read().decode()
               except urllib.error.HTTPError as e: return e.code, e.read().decode()
+          def call(url, data=None):
+              st, txt = call1(url, data, "Key")
+              if st in (401, 403):
+                  st2, txt2 = call1(url, data, "Basic")
+                  print("Key scheme got", st, "- Basic scheme got", st2)
+                  return st2, txt2
+              return st, txt
           if os.environ["MODE"] == "check":
               st, txt = call(f"https://api.onesignal.com/notifications?app_id={app}&limit=1")
               print("Key check:", st, txt[:300]); sys.exit(0 if st == 200 else 1)

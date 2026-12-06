@@ -26,11 +26,19 @@ for m in re.finditer(r'\["([^"]+)","([^"]+)","([^"]+)"\]', tpl):
     names[sid] = m.group(1)
 
 def send(title, body, segment):
+    try:
+        return send1(title, body, segment, "Key")
+    except urllib.error.HTTPError as e:
+        if e.code not in (401, 403):
+            raise
+        return send1(title, body, segment, "Basic")
+
+def send1(title, body, segment, scheme):
     req = urllib.request.Request(
         "https://api.onesignal.com/notifications?c=push",
         data=json.dumps({"app_id": APP_ID, "included_segments": [segment], "isAnyWeb": True,
                          "headings": {"en": title}, "contents": {"en": body}, "url": SITE}).encode(),
-        headers={"Authorization": "Key " + key, "Content-Type": "application/json"}, method="POST")
+        headers={"Authorization": scheme + " " + key, "Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.status, r.read().decode()
 
