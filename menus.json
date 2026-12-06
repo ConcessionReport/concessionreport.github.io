@@ -1,0 +1,10 @@
+{
+ "bedford-north-lawrence": {
+  "asOf": "2026-12-05",
+  "note": "Basketball, from the concession stand menu board",
+  "sections": [
+   {"name": "Food", "items": [["Hot dogs", "$3.00"], ["Nachos", "$3.00"], ["Burgers", "$4.00"], ["Chili nachos", "$4.00"], ["Pretzel", "$2.00"], ["Pickle", "$2.00"], ["Popcorn", "$1.00"], ["Chips", "$1.00"], ["Candy", "$2.00"]]},
+   {"name": "Drinks", "items": [["Coke", "$3.00"], ["Diet Coke", "$3.00"], ["Coke Zero", "$3.00"], ["Sprite", "$3.00"], ["Powerade", "$2.00"], ["Tea", "$2.00"], ["Water", "$1.00"], ["Coffee", "$1.00"]]}
+  ]
+ }
+}

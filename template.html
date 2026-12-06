@@ -109,13 +109,15 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
 .hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hbtns .abt{margin-top:0}.top .inst{border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;font:inherit;font-weight:700;font-size:17px}
 .top .inst:disabled{opacity:.85;cursor:default}
 @media(max-width:600px){.top .abt{font-size:15px;padding:0 14px}}
+.menu-btn{display:inline-block;margin-top:8px;font-size:17px}.mh{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;margin:18px 0 6px}
+table.menu{width:100%;border-collapse:collapse;font-size:17px}table.menu td{padding:8px 0;border-bottom:1px solid var(--line)}table.menu td.pr{text-align:right;white-space:nowrap;font-weight:700;color:var(--redk)}
 .steps{padding-left:1.3em}.steps li{margin:8px 0}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap hd">
   <div><h1>The Concessions <span>Report</span></h1>
-  <p class="hbtns"><a class="abt" href="#about">About this site</a><button class="abt inst" id="notifyBtn" type="button">Notify me of new reviews</button><button class="abt inst" id="installBtn" type="button" hidden>Add to Home Screen</button></p></div>
+  <p class="hbtns"><a class="abt" href="#about">About This Site</a><a class="abt inst" href="apply.html">Become a Concession Report Sanctioned Reviewer</a><button class="abt inst" id="notifyBtn" type="button">Notify Me of New Reviews</button><button class="abt inst" id="installBtn" type="button" hidden>Add to Home Screen</button></p></div>
   
 </div></header>
 
@@ -178,6 +180,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const dv=(rs,k)=>avg(rs.map(r=>r[k]).filter(v=>v!=null));
 const clamp=v=>{v=Math.round(Number(v));return v>=1&&v<=5?v:null};
 const byId=Object.fromEntries(SCHOOLS.map(s=>[s.id,s]));
+const MENUS=/*MENUS*/{}/*ENDM*/;
 const DATA=/*DATA*/[]/*END*/;
 let st={sport:"All",county:"All",q:""},reviews=[];const me=null,isOwner=false;
 
@@ -240,6 +243,15 @@ function card(r,inSchool){
   ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}</article>`;
 }
 let sheetSchool=null,lastFocus=null;
+function openMenu(id){
+  const m=MENUS[id];if(!m)return;sheetSchool=null;
+  const html=`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${esc(schoolName(id))}: Menu &amp; prices</h2>
+  <div class="sub">${esc(m.note||'')}${m.asOf?' · as of '+esc(fmtDate(m.asOf)):''}</div>
+  ${(m.sections||[]).map(sec=>`<h3 class="mh">${esc(sec.name)}</h3><table class="menu">${(sec.items||[]).map(([n,p])=>`<tr><td>${esc(n)}</td><td class="pr">${esc(p)}</td></tr>`).join('')}</table>`).join('')}
+  <p class="sub" style="margin-top:14px">Prices can change. This is what the board showed on that date.</p>
+  <button class="lnk" type="button" data-back="${esc(id)}">← Back to reviews</button>`;
+  if($('ov').classList.contains('on'))$('sheet').innerHTML=html;else openSheet(html);
+}
 function openSheet(html){lastFocus=document.activeElement;$('sheet').innerHTML=html;$('ov').classList.add('on');document.body.style.overflow='hidden';const f=$('sheet').querySelector('select,input,button.x');f&&f.focus()}
 function closeSheet(){$('ov').classList.remove('on');sheetSchool=null;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function openSchool(id,refresh){
@@ -247,6 +259,7 @@ function openSchool(id,refresh){
   const o=all.find(r=>r.overall!=null);
   const html=`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${esc(schoolName(id))}</h2>
   <div class="sub">${esc(s?s.t+', '+s.c+' County':'')}</div>
+  ${MENUS[id]?`<button class="lnk menu-btn" type="button" data-menu="${esc(id)}">Menu &amp; prices</button>`:''}
   ${o?`<div class="big"><span class="sc">${fx(o.overall)}</span><span class="sub">overall, ${esc(o.sport.toLowerCase())}${o.date?', '+esc(fmtDate(o.date)):''}</span></div>`:''}
   ${all.length?`<div class="feed" style="margin-top:16px">${all.map(r=>card(r,true)).join('')}</div>`:`<p>This stand hasn’t been rated yet.</p>`}
   `;
@@ -256,6 +269,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.s){st.sport=t.dataset.s;persist();render()}
   else if(t.dataset.close!==undefined)closeSheet();
+  else if(t.dataset.menu)openMenu(t.dataset.menu);
+  else if(t.dataset.back)openSchool(t.dataset.back);
   else if(t.dataset.id)openSchool(t.dataset.id);
 });
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
@@ -284,16 +299,16 @@ ib.addEventListener('click',async()=>{
   installSheet('Add to Home Screen','');
 });
 const nb=$('notifyBtn');
-const setOn=()=>{nb.textContent='Notifications on ✓';nb.disabled=true};
+const setOn=()=>{nb.textContent='Notifications On ✓';nb.disabled=true};
 const syncNotify=()=>{try{if(window.__os&&window.__os.User.PushSubscription.optedIn)setOn()}catch(e){}};
 document.addEventListener('os-ready',syncNotify);syncNotify();
 const notifyMsg=(t,b)=>openSheet(`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${t}</h2><p>${b}</p>`);
 nb.addEventListener('click',async()=>{
-  if(isIOS&&!standalone()){installSheet('Get notified on iPhone','Apple only allows notifications from sites added to the home screen. Add it first, then open The Concessions Report from your home screen and tap <b>Notify me of new reviews</b> again.');return}
+  if(isIOS&&!standalone()){installSheet('Get notified on iPhone','Apple only allows notifications from sites added to the home screen. Add it first, then open The Concessions Report from your home screen and tap <b>Notify Me of New Reviews</b> again.');return}
   if(location.origin!=='https://concessionreport.github.io'){notifyMsg('Open the new address','Notifications only work at <b>concessionreport.github.io</b>. Open that address, then add it to your home screen again (and delete the old icon).');return}
   nb.textContent='Starting…';
   for(let i=0;i<40&&!window.__os&&!window.__osErr;i++)await new Promise(r=>setTimeout(r,250));
-  nb.textContent='Notify me of new reviews';
+  nb.textContent='Notify Me of New Reviews';
   const OS=window.__os;
   if(!OS){notifyMsg('Notifications couldn’t start',window.__osErr?'The notification service reported: '+esc(window.__osErr):(typeof OneSignalDeferred!=='undefined'&&!window.OneSignal?'The notification service didn’t load. A content blocker or private-relay setting may be stopping it. Turn it off for this site and try again.':'The notification service is taking too long to start. Close the app fully, reopen it, and try again.'));return}
   try{if(!OS.Notifications.isPushSupported()){notifyMsg('Not available here','This browser doesn’t support notifications. Try Chrome, or Safari from your home screen on iPhone.');return}

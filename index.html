@@ -109,13 +109,15 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
 .hbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hbtns .abt{margin-top:0}.top .inst{border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;font:inherit;font-weight:700;font-size:17px}
 .top .inst:disabled{opacity:.85;cursor:default}
 @media(max-width:600px){.top .abt{font-size:15px;padding:0 14px}}
+.menu-btn{display:inline-block;margin-top:8px;font-size:17px}.mh{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;margin:18px 0 6px}
+table.menu{width:100%;border-collapse:collapse;font-size:17px}table.menu td{padding:8px 0;border-bottom:1px solid var(--line)}table.menu td.pr{text-align:right;white-space:nowrap;font-weight:700;color:var(--redk)}
 .steps{padding-left:1.3em}.steps li{margin:8px 0}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap hd">
   <div><h1>The Concessions <span>Report</span></h1>
-  <p class="hbtns"><a class="abt" href="#about">About this site</a><button class="abt inst" id="notifyBtn" type="button">Notify me of new reviews</button><button class="abt inst" id="installBtn" type="button" hidden>Add to Home Screen</button></p></div>
+  <p class="hbtns"><a class="abt" href="#about">About This Site</a><a class="abt inst" href="apply.html">Become a Concession Report Sanctioned Reviewer</a><button class="abt inst" id="notifyBtn" type="button">Notify Me of New Reviews</button><button class="abt inst" id="installBtn" type="button" hidden>Add to Home Screen</button></p></div>
   
 </div></header>
 
@@ -178,6 +180,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const dv=(rs,k)=>avg(rs.map(r=>r[k]).filter(v=>v!=null));
 const clamp=v=>{v=Math.round(Number(v));return v>=1&&v<=5?v:null};
 const byId=Object.fromEntries(SCHOOLS.map(s=>[s.id,s]));
+const MENUS={"bedford-north-lawrence": {"asOf": "2026-12-05", "note": "Basketball, from the concession stand menu board", "sections": [{"name": "Food", "items": [["Hot dogs", "$3.00"], ["Nachos", "$3.00"], ["Burgers", "$4.00"], ["Chili nachos", "$4.00"], ["Pretzel", "$2.00"], ["Pickle", "$2.00"], ["Popcorn", "$1.00"], ["Chips", "$1.00"], ["Candy", "$2.00"]]}, {"name": "Drinks", "items": [["Coke", "$3.00"], ["Diet Coke", "$3.00"], ["Coke Zero", "$3.00"], ["Sprite", "$3.00"], ["Powerade", "$2.00"], ["Tea", "$2.00"], ["Water", "$1.00"], ["Coffee", "$1.00"]]}]}};
 const DATA=[{"id": "r1bsbb1204", "at": "2026-12-04T23:26:00Z", "school": "bloomington-south", "sport": "Basketball", "date": "2026-12-04", "reviewer": "The Administration", "note": "Boys basketball.", "items": [{"name": "Popcorn", "score": 6.7, "note": "Enormous portion. Always appreciate a bag over a box, and a brown bag over a white one. Oil and salt were perfect, which is a big part of the battle. Bag was appropriately oil stained and a napkin is a good idea to have handy. Again all features not bugs. That having been said my particular bag was a little overcooked, which hurt the texture, tenderness, size and appearance of the popped kernel. Not so bad you couldn't eat it, but not optimal at all.\n\nNote: The machine broke later that night and speculation was rampant that it could have been malfunctioning leading up to that possibly affecting popper cook times or heat. At some point around halftime of the varsity game (my bag was from first half of JV) It was either fixed or another, possibly smaller, machine came online. I was offered a sample from this bag and it was well cooked with better kernel formation and color. The bag still had promising oil stainings, but salt/oil combo did not land as well as the first bag. Either way you don't get mulligans in this game and score is unchanged."}, {"name": "Hot dog", "score": 7.3, "note": "Not the slim dogs some places serve, but not a jumbo either. Good color with some browning. Didn't notice how it was cooked, but it didn't seem to be crock pot. Prepackaged in foil, so it steamed into the bun: not my preference, though I appreciate the consistency, and it makes a good snap very hard. A lot of places go this way for efficiency; made to order off a roller is ideal. Seasoning packet was good. 7.3, with about an 8 being as high as a prep and size like this could go."}]}, {"id": "r2bnlbb1205", "at": "2026-12-05T23:21:00Z", "school": "bedford-north-lawrence", "sport": "Basketball", "date": "2026-12-05", "reviewer": "The Administration", "items": [{"name": "Popcorn", "score": 6.4, "note": "The first thing you notice is that the bag is much smaller than Bloomington South which has the largest popcorn serving of any venue that I’m aware of, although I think they charge $3 for it. This is a recent switch at BNL and it is smaller than the bag they were using even a week or two ago and the batch when we were there was not being filled all the way. Important to note however that it is only $1/bag.\n\nEven at $1.00, the smaller bag worked against it. Get at least two or you will be miserable (also bottled waters are also only $1 here which is nice, I’ve paid as much as $3 elsewhere).\n\nAnother thing to note about BNL basketball concessions is that any one of a number of student organizations may be manning the stand in any given night. That can result in volatile product, especially when it comes to popcorn. What is consistent at all BNL events is the popping oil. I’m not sure it can be improved upon. I believe it is an industrial supply product distributed by Hawkins and Bailey but haven’t confirmed. I’m almost positive the salt is Flavacol, which is also best of breed.\n\nOn this particular batch the oil was perfect as expected and popped kernel attributes were solid. Tender. Good bite. But the product was shipped with virtually no salt (rules out that it was the baseball team in concessions tonight. They know better). This is unforgivable and I thought about calling the cops.\n\nThat being said, and this is not letting them off the hook, but there was salt out that you could add yourself. I think any stand not doing this is committing an unforced error. Much bigger margin for error if it’s out. I added it and enjoyed it. However it is an extra stop/step, it is frustrating trying to evenly distribute throughout the bag, and at Concession Report we don’t let this pass as a full recovery. 6.4."}, {"name": "Hot dog", "score": 6.5, "note": "$3.00, and it’s basically a slim, pre-wrapped in foil, which puts a ceiling on the review. Did not see how original cooking was done. Somewhat redeemed by a good seasoning package. Believe this is a different hot dog than was being used last year. Also of note there are pickled jalapeños available at the condiment table. Probably intended for the nachos which is a big plus but can also pair well with a dog. 6.5.\n\nOne suggestion to any stand operator to bring what for a lot of people will be a significant dog upgrade: chopped onions. Not difficult to do once the decision is made and the upside is asymmetrical."}]}];
 let st={sport:"All",county:"All",q:""},reviews=[];const me=null,isOwner=false;
 
@@ -240,6 +243,15 @@ function card(r,inSchool){
   ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}</article>`;
 }
 let sheetSchool=null,lastFocus=null;
+function openMenu(id){
+  const m=MENUS[id];if(!m)return;sheetSchool=null;
+  const html=`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${esc(schoolName(id))}: Menu &amp; prices</h2>
+  <div class="sub">${esc(m.note||'')}${m.asOf?' · as of '+esc(fmtDate(m.asOf)):''}</div>
+  ${(m.sections||[]).map(sec=>`<h3 class="mh">${esc(sec.name)}</h3><table class="menu">${(sec.items||[]).map(([n,p])=>`<tr><td>${esc(n)}</td><td class="pr">${esc(p)}</td></tr>`).join('')}</table>`).join('')}
+  <p class="sub" style="margin-top:14px">Prices can change. This is what the board showed on that date.</p>
+  <button class="lnk" type="button" data-back="${esc(id)}">← Back to reviews</button>`;
+  if($('ov').classList.contains('on'))$('sheet').innerHTML=html;else openSheet(html);
+}
 function openSheet(html){lastFocus=document.activeElement;$('sheet').innerHTML=html;$('ov').classList.add('on');document.body.style.overflow='hidden';const f=$('sheet').querySelector('select,input,button.x');f&&f.focus()}
 function closeSheet(){$('ov').classList.remove('on');sheetSchool=null;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function openSchool(id,refresh){
@@ -247,6 +259,7 @@ function openSchool(id,refresh){
   const o=all.find(r=>r.overall!=null);
   const html=`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${esc(schoolName(id))}</h2>
   <div class="sub">${esc(s?s.t+', '+s.c+' County':'')}</div>
+  ${MENUS[id]?`<button class="lnk menu-btn" type="button" data-menu="${esc(id)}">Menu &amp; prices</button>`:''}
   ${o?`<div class="big"><span class="sc">${fx(o.overall)}</span><span class="sub">overall, ${esc(o.sport.toLowerCase())}${o.date?', '+esc(fmtDate(o.date)):''}</span></div>`:''}
   ${all.length?`<div class="feed" style="margin-top:16px">${all.map(r=>card(r,true)).join('')}</div>`:`<p>This stand hasn’t been rated yet.</p>`}
   `;
@@ -256,6 +269,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.s){st.sport=t.dataset.s;persist();render()}
   else if(t.dataset.close!==undefined)closeSheet();
+  else if(t.dataset.menu)openMenu(t.dataset.menu);
+  else if(t.dataset.back)openSchool(t.dataset.back);
   else if(t.dataset.id)openSchool(t.dataset.id);
 });
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
@@ -284,16 +299,16 @@ ib.addEventListener('click',async()=>{
   installSheet('Add to Home Screen','');
 });
 const nb=$('notifyBtn');
-const setOn=()=>{nb.textContent='Notifications on ✓';nb.disabled=true};
+const setOn=()=>{nb.textContent='Notifications On ✓';nb.disabled=true};
 const syncNotify=()=>{try{if(window.__os&&window.__os.User.PushSubscription.optedIn)setOn()}catch(e){}};
 document.addEventListener('os-ready',syncNotify);syncNotify();
 const notifyMsg=(t,b)=>openSheet(`<button class="btn ghost x" type="button" data-close>Close</button><h2 id="sheetTitle">${t}</h2><p>${b}</p>`);
 nb.addEventListener('click',async()=>{
-  if(isIOS&&!standalone()){installSheet('Get notified on iPhone','Apple only allows notifications from sites added to the home screen. Add it first, then open The Concessions Report from your home screen and tap <b>Notify me of new reviews</b> again.');return}
+  if(isIOS&&!standalone()){installSheet('Get notified on iPhone','Apple only allows notifications from sites added to the home screen. Add it first, then open The Concessions Report from your home screen and tap <b>Notify Me of New Reviews</b> again.');return}
   if(location.origin!=='https://concessionreport.github.io'){notifyMsg('Open the new address','Notifications only work at <b>concessionreport.github.io</b>. Open that address, then add it to your home screen again (and delete the old icon).');return}
   nb.textContent='Starting…';
   for(let i=0;i<40&&!window.__os&&!window.__osErr;i++)await new Promise(r=>setTimeout(r,250));
-  nb.textContent='Notify me of new reviews';
+  nb.textContent='Notify Me of New Reviews';
   const OS=window.__os;
   if(!OS){notifyMsg('Notifications couldn’t start',window.__osErr?'The notification service reported: '+esc(window.__osErr):(typeof OneSignalDeferred!=='undefined'&&!window.OneSignal?'The notification service didn’t load. A content blocker or private-relay setting may be stopping it. Turn it off for this site and try again.':'The notification service is taking too long to start. Close the app fully, reopen it, and try again.'));return}
   try{if(!OS.Notifications.isPushSupported()){notifyMsg('Not available here','This browser doesn’t support notifications. Try Chrome, or Safari from your home screen on iPhone.');return}

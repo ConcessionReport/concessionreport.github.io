@@ -7,7 +7,10 @@ t=open(os.path.join(d,'template.html')).read()
 rs=json.load(open(os.path.join(d,'ratings.json')))
 data=json.dumps(rs,ensure_ascii=False).replace('<','\\u003c')
 a=t.index('/*DATA*/');b=t.index('/*END*/')
-open(os.path.join(d,'index.html'),'w').write(t[:a]+data+t[b+7:])
+t=t[:a]+data+t[b+7:]
+menus=json.dumps(json.load(open(os.path.join(d,'menus.json'))) if os.path.exists(os.path.join(d,'menus.json')) else {},ensure_ascii=False).replace('<','\\u003c')
+a=t.index('/*MENUS*/');b=t.index('/*ENDM*/')
+open(os.path.join(d,'index.html'),'w').write(t[:a]+menus+t[b+8:])
 schools={}
 import re
 for m in re.finditer(r'\["([^"]+)","([^"]+)","([^"]+)"\]',t):
