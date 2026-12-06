@@ -17,7 +17,7 @@ before = os.environ.get("BEFORE_SHA") or "HEAD~1"
 if re.fullmatch(r"0+", before):
     before = "HEAD~1"
 old_ids = {r.get("id") for r in load(before)}
-new = [r for r in load("HEAD") if r.get("id") not in old_ids and r.get("reviewer") == "Administration"]
+new = [r for r in load("HEAD") if r.get("id") not in old_ids and r.get("reviewer") in ("The Administration", "Administration")]
 
 tpl = open("template.html", encoding="utf-8").read()
 names = {}
