@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit a Review | The Concessions Report</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#c8102e">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#16110f);--card:light-dark(#fff,#221a17);--ink:light-dark(#1b1412,#f6efe8);--mute:light-dark(#6b5d57,#b9aaa2);--line:light-dark(#eadfd6,#3a2e2a);--red:#c8102e;--redk:light-dark(#a50d26,#ff5a6e);--mus:#f4b400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+.top{background:var(--red);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px);position:relative}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:repeating-linear-gradient(90deg,#fff 0 28px,var(--red) 28px 56px);opacity:.9}
+.top a{color:#fff;font-weight:700}
+.top h1{font-size:clamp(34px,6vw,56px);margin-top:10px}.top h1 span{color:var(--mus)}
+main{max-width:640px;margin:0 auto;padding:clamp(24px,4vw,48px) 16px 64px}
+.lead{font-size:17px;margin:0 0 8px}
+form{display:grid;gap:18px;margin-top:20px}
+label{display:grid;gap:6px;font-weight:700}
+label small{font-weight:400;color:var(--mute)}
+input,textarea{font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+textarea{min-height:180px;resize:vertical}
+input[type=file]{padding:10px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+button{min-height:48px;border:0;border-radius:10px;background:var(--mus);color:#1b1412;font:inherit;font-weight:700;font-size:18px;cursor:pointer;justify-self:start;padding:0 24px}
+.msg{color:var(--redk);font-weight:600;min-height:1.5em;margin:0}
+.tip{background:light-dark(#fff3c4,#3a2e12);border-left:6px solid var(--mus);border-radius:10px;padding:12px 14px;margin:14px 0 0}
+.req{color:var(--redk);text-decoration:none;font-weight:700}
+.reqnote{margin:0}
+.fine{color:var(--mute);font-size:14px}
+
+fieldset{border:2px solid var(--line);border-radius:14px;padding:14px 16px 18px;display:grid;gap:14px;margin:0}
+legend{font-family:Anton,Impact,sans-serif;font-size:22px;padding:0 6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+.req{color:var(--redk);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><a href="./">← Back to The Concessions Report</a><h1>Submit a <span>Review</span></h1></header>
+<main>
+<p class="lead">Reviews go to The Administration first and appear on the site once approved. Please keep this page's link to yourself.</p>
+<form id="f" action="https://formsubmit.co/072faa2ff2d3bbe156a63c494d4bd549" method="POST" enctype="multipart/form-data">
+  <p class="fine" style="margin:0"><abbr class="req" title="required">*</abbr> Required field</p>
+  <input type="hidden" name="_subject" value="New review submission: The Concessions Report">
+  <input type="hidden" name="_next" value="https://concessionreport.github.io/submit-878f0728a8-thanks.html">
+  <input type="hidden" name="_template" value="table">
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+  <label><span>Your reviewer handle <abbr class="req" title="required">*</abbr></span><input id="h" name="reviewer_handle" required maxlength="40"></label>
+  <label><span>School <abbr class="req" title="required">*</abbr></span><input name="school" list="schools" required maxlength="80" autocomplete="off"><datalist id="schools"><option value="Austin"><option value="Barr-Reeve"><option value="Bedford North Lawrence"><option value="Bloomington Lighthouse Christian"><option value="Bloomington North"><option value="Bloomington South"><option value="Boonville"><option value="Borden"><option value="Brownstown Central"><option value="Cannelton"><option value="Castle"><option value="Charlestown"><option value="Clarksville"><option value="Columbus East"><option value="Columbus North"><option value="Corydon Central"><option value="Crawford County"><option value="Eastern (Pekin)"><option value="Edgewood"><option value="Evansville Bosse"><option value="Evansville Central"><option value="Evansville Harrison"><option value="Evansville Memorial"><option value="Evansville North"><option value="Evansville Reitz"><option value="Floyd Central"><option value="Football"><option value="Forest Park"><option value="Gibson Southern"><option value="Henryville"><option value="Heritage Hills"><option value="Jasper"><option value="Jeffersonville"><option value="Lanesville"><option value="Loogootee"><option value="Madison Consolidated"><option value="Mater Dei"><option value="Mitchell"><option value="Mount Vernon"><option value="New Albany"><option value="North Daviess"><option value="North Harrison"><option value="North Knox"><option value="North Posey"><option value="Northeast Dubois"><option value="Orleans"><option value="Paoli"><option value="Perry Central"><option value="Pike Central"><option value="Princeton"><option value="Providence"><option value="Salem"><option value="Scottsburg"><option value="Seymour"><option value="Shoals"><option value="Silver Creek"><option value="South Central"><option value="South Knox"><option value="South Spencer"><option value="Southridge"><option value="Southwestern (Hanover)"><option value="Springs Valley"><option value="Tecumseh"><option value="Tell City"><option value="Vincennes Lincoln"><option value="Vincennes Rivet"><option value="Washington"><option value="West Washington"><option value="Wood Memorial"><option value="food"><option value="speed"><option value="staff"><option value="value"></datalist></label>
+  <div class="row"><label><span>Sport <abbr class="req" title="required">*</abbr></span><select name="sport" required><option value="">Choose…</option><option>Football</option><option>Basketball</option><option>Baseball</option></select></label>
+  <label><span>Game date <abbr class="req" title="required">*</abbr></span><input name="game_date" type="date" required></label></div>
+  <label>Opponent<input name="opponent" maxlength="60"></label>
+  <fieldset class="item"><legend>Item 1 <abbr class="req" title="required">*</abbr></legend>
+  <label>Item name<input name="item1_name" maxlength="80" required placeholder="Popcorn, hot dog, nachos…"></label>
+  <div class="row"><label>Price<input name="item1_price" maxlength="20" placeholder="$3.00"></label><label><span>Score out of 10 <abbr class="req" title="required">*</abbr></span><input name="item1_score" type="number" min="0" max="10" step="0.1" inputmode="decimal" required></label></div>
+  <label>Review<textarea name="item1_review" maxlength="5000" required></textarea></label>
+</fieldset>
+  <fieldset class="item"><legend>Item 2 (optional)</legend>
+  <label>Item name<input name="item2_name" maxlength="80" placeholder="Popcorn, hot dog, nachos…"></label>
+  <div class="row"><label>Price<input name="item2_price" maxlength="20" placeholder="$3.00"></label><label>Score out of 10<input name="item2_score" type="number" min="0" max="10" step="0.1" inputmode="decimal"></label></div>
+  <label>Review<textarea name="item2_review" maxlength="5000"></textarea></label>
+</fieldset>
+  <fieldset class="item"><legend>Item 3 (optional)</legend>
+  <label>Item name<input name="item3_name" maxlength="80" placeholder="Popcorn, hot dog, nachos…"></label>
+  <div class="row"><label>Price<input name="item3_price" maxlength="20" placeholder="$3.00"></label><label>Score out of 10<input name="item3_score" type="number" min="0" max="10" step="0.1" inputmode="decimal"></label></div>
+  <label>Review<textarea name="item3_review" maxlength="5000"></textarea></label>
+</fieldset>
+  <label>Overall stand score out of 10<input name="overall" type="number" min="0" max="10" step="0.1" inputmode="decimal"></label>
+  <label>Anything else<textarea name="comments" maxlength="3000" style="min-height:110px"></textarea></label>
+  <label>Photo or menu board<input id="resume" name="attachment" type="file" accept="image/*,.pdf"></label>
+  <p class="msg" id="msg" role="status"></p>
+  <button type="submit">Submit review</button>
+</form>
+</main>
+<script>
+{
+const q=new URLSearchParams(location.search).get('h');if(q)document.getElementById('h').value=q.slice(0,40);
+const f=document.getElementById('f'),m=document.getElementById('msg'),r=document.getElementById('resume');
+f.addEventListener('submit',e=>{const file=r.files[0];if(file&&file.size>10*1024*1024){e.preventDefault();m.textContent='That file is over 10 MB. Please attach a smaller version.';return}m.textContent='Sending…';});
+}
+</script>
+</body>
+</html>

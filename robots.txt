@@ -1,2 +1,3 @@
 User-agent: *
 Disallow: /setup-
+Disallow: /submit-

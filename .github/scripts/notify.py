@@ -1,5 +1,9 @@
-# Sends a OneSignal push for each NEW review in ratings.json signed "Administration".
+# Sends a OneSignal push for each NEW review in ratings.json by a reviewer in PUSH_REVIEWERS.
+# Michael's rule: only The Administration and The Don get pushes; other reviewers never do.
 import json, os, subprocess, sys, urllib.request, urllib.error, re
+
+PUSH_REVIEWERS = ("The Administration", "Administration", "The Don")
+ADMIN = ("The Administration", "Administration")
 
 SITE = "https://concessionreport.github.io/"
 APP_ID = "b806b139-62cc-4a01-9500-8a957d39413e"
@@ -17,7 +21,7 @@ before = os.environ.get("BEFORE_SHA") or "HEAD~1"
 if re.fullmatch(r"0+", before):
     before = "HEAD~1"
 old_ids = {r.get("id") for r in load(before)}
-new = [r for r in load("HEAD") if r.get("id") not in old_ids and r.get("reviewer") in ("The Administration", "Administration")]
+new = [r for r in load("HEAD") if r.get("id") not in old_ids and r.get("reviewer") in PUSH_REVIEWERS]
 
 tpl = open("template.html", encoding="utf-8").read()
 names = {}
@@ -48,6 +52,8 @@ for r in new:
     items = [f'{i["name"]} {i["score"]}' for i in r.get("items", []) if i.get("score") is not None]
     title = f"New review: {school}"
     body = f'{r.get("sport", "")}: ' + (", ".join(items) if items else "read the full review")
+    if r.get("reviewer") not in ADMIN:
+        body = f'{r.get("sport", "")}, rated by {r["reviewer"]}: ' + (", ".join(items) if items else "read the full review")
     if r.get("overall") is not None:
         body += f' (overall {r["overall"]})'
     for seg in ("Total Subscriptions", "Subscribed Users"):
