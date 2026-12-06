@@ -1,0 +1,51 @@
+name: Manual push alert or key check
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = test the OneSignal key without sending; send = send the alert below to all subscribers"
+        required: true
+        default: check
+        type: choice
+        options: [check, send]
+      title:
+        description: Alert title
+        required: false
+      message:
+        description: Alert message
+        required: false
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check key or send alert
+        env:
+          KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          TITLE: ${{ inputs.title }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          app = "b806b139-62cc-4a01-9500-8a957d39413e"
+          key = os.environ.get("KEY", "").strip()
+          if not key: print("ONESIGNAL_API_KEY secret is missing"); sys.exit(1)
+          h = {"Authorization": "Key " + key, "Content-Type": "application/json"}
+          def call(url, data=None):
+              req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None, headers=h, method="POST" if data else "GET")
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r: return r.status, r.read().decode()
+              except urllib.error.HTTPError as e: return e.code, e.read().decode()
+          if os.environ["MODE"] == "check":
+              st, txt = call(f"https://api.onesignal.com/notifications?app_id={app}&limit=1")
+              print("Key check:", st, txt[:300]); sys.exit(0 if st == 200 else 1)
+          t, m = os.environ.get("TITLE", "").strip(), os.environ.get("MESSAGE", "").strip()
+          if not t or not m: print("Title and message are required to send"); sys.exit(1)
+          for seg in ("Total Subscriptions", "Subscribed Users"):
+              st, txt = call("https://api.onesignal.com/notifications?c=push", {"app_id": app, "included_segments": [seg], "isAnyWeb": True, "headings": {"en": t}, "contents": {"en": m}, "url": "https://concessionreport.github.io/"})
+              print(seg, st, txt)
+              if st == 200 and '"errors"' not in txt: sys.exit(0)
+          sys.exit(1)
+          PY
