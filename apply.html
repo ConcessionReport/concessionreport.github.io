@@ -31,7 +31,8 @@ button{min-height:48px;border:0;border-radius:10px;background:var(--mus);color:#
 .tip{background:light-dark(#fff3c4,#3a2e12);border-left:6px solid var(--mus);border-radius:10px;padding:12px 14px;margin:14px 0 0}
 .req{color:var(--redk);text-decoration:none;font-weight:700}
 .reqnote{margin:0}
-.example{margin-top:36px;background:var(--card);border:2px solid var(--line);border-top:10px solid var(--red);border-radius:16px;padding:22px clamp(16px,4vw,28px)}
+.seeex{margin:0 0 4px}.seebtn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--mus);color:#1b1412;font-weight:700;font-size:17px;text-decoration:none}.seebtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+html{scroll-behavior:smooth}.example{scroll-margin-top:12px;margin-top:36px;background:var(--card);border:2px solid var(--line);border-top:10px solid var(--red);border-radius:16px;padding:22px clamp(16px,4vw,28px)}
 .example h2{font-size:32px}
 .exnote{color:var(--mute);font-size:15px;margin:6px 0 10px}
 .example dl{margin:0}
@@ -46,6 +47,7 @@ button{min-height:48px;border:0;border-radius:10px;background:var(--mus);color:#
 <body>
 <header class="top"><a href="./">← Back to The Concessions Report</a><h1>Become a Concession Report <span>Sanctioned Reviewer</span></h1></header>
 <main>
+<p class="seeex"><a class="seebtn" href="#example">See Sample Review ↓</a></p>
 <form id="f" action="https://formsubmit.co/072faa2ff2d3bbe156a63c494d4bd549" method="POST" enctype="multipart/form-data">
   <p class="fine reqnote"><abbr class="req" title="required">*</abbr> Required field</p>
   <input type="hidden" name="_subject" value="New sanctioned reviewer application: The Concessions Report">
@@ -65,7 +67,7 @@ button{min-height:48px;border:0;border-radius:10px;background:var(--mus);color:#
   <p class="fine">Your application goes by email to the site's administration. It isn't published or shared.</p>
 </form>
 
-<section class="example" aria-labelledby="exh">
+<section class="example" id="example" aria-labelledby="exh">
   <h2 id="exh">Example application</h2>
   <p class="exnote">An application we received, with identifying details blacked out.</p>
   <dl>
