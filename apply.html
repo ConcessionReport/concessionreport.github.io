@@ -31,6 +31,15 @@ button{min-height:48px;border:0;border-radius:10px;background:var(--mus);color:#
 .tip{background:light-dark(#fff3c4,#3a2e12);border-left:6px solid var(--mus);border-radius:10px;padding:12px 14px;margin:14px 0 0}
 .req{color:var(--redk);text-decoration:none;font-weight:700}
 .reqnote{margin:0}
+.example{margin-top:36px;background:var(--card);border:2px solid var(--line);border-top:10px solid var(--red);border-radius:16px;padding:22px clamp(16px,4vw,28px)}
+.example h2{font-size:32px}
+.exnote{color:var(--mute);font-size:15px;margin:6px 0 10px}
+.example dl{margin:0}
+.example dt{font-weight:700;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.example dt:first-child{border-top:0;padding-top:0}
+.example dd{margin:6px 0 0}.example dd p{margin:0 0 10px}
+.exresume{display:block;width:100%;max-width:420px;height:auto;border-radius:10px;border:1px solid var(--line)}
+.redact{background:var(--ink);color:var(--ink);border-radius:2px;letter-spacing:-.1em;user-select:none;padding:0 2px}
 .fine{color:var(--mute);font-size:14px}
 </style>
 </head>
@@ -55,6 +64,25 @@ button{min-height:48px;border:0;border-radius:10px;background:var(--mus);color:#
   <button type="submit">Submit</button>
   <p class="fine">Your application goes by email to the site's administration. It isn't published or shared.</p>
 </form>
+
+<section class="example" aria-labelledby="exh">
+  <h2 id="exh">Example application</h2>
+  <p class="exnote">An application we received, with identifying details blacked out.</p>
+  <dl>
+    <dt>Name</dt><dd><span class="redact" aria-label="redacted">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span></dd>
+    <dt>Proposed reviewer handle</dt><dd><span class="redact" aria-label="redacted">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span></dd>
+    <dt>Why you're qualified</dt><dd><p>To the Esteemed Selection Committee for Concession Stand Reviewer:</p>
+<p>I submit my candidacy, under the critic's name I will be known by, "<span class="redact" aria-label="redacted">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span>," with the quiet confidence of a man who has never once left a ballgame hungry. Over several decades I have built a refined palate that can tell a premium stadium nacho from a gas-station nacho at forty paces, by the cheese's sheen alone. My experience covers concession stands at every level of competition, from the humble Little League shack where a volunteer dad microwaves hot dogs with the intensity of a Michelin chef, to the cathedral-like food courts of Lucas Oil Stadium, where a $14 pretzel is less a snack than a financial decision. I have eaten walking tacos in sub-freezing bleachers and judged a funnel cake's structure in gale-force winds, and I can tell by the first bite whether a hot dog has been on the roller since the first pitch or since last Tuesday's doubleheader. I don't just eat concessions. I study them, I respect them, and when necessary I hold them accountable. In that spirit, I should disclose that I once seriously considered a hostile takeover of the Smithville baseball concession stand, citing years of inept operations and a stunning lack of sensitivity to consumer demand. Cooler heads prevailed, but <span class="redact" aria-label="redacted">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span> sees these injustices, and <span class="redact" aria-label="redacted">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span> does not forget. Give me a lanyard and a stack of napkins, and I'll bring this position the dignity, rigor, and mild indigestion it deserves.</p></dd>
+    <dt>Sample review</dt><dd><p><b>The Walking Taco at Bloomington North High School. Score: 4.2</b></p>
+<p>The walking taco is a sacred covenant: a crinkly bag of Fritos&reg;, crushed by hand, crowned with seasoned beef, cheese, and whatever toppings fate allows. Bloomington North broke that covenant.</p>
+<p>The beef was lukewarm and under-seasoned, the shredded cheese clumped like it was huddling for warmth, and the lettuce had clearly given up before tip-off. All of that might have been forgiven. What can't be forgiven is the bag. Instead of Fritos&reg;, I was handed an off-brand bag of corn chip that had the structural strength of wet newspaper. By the third bite, the chips had turned into corn-flavored mush, and the whole thing ate less like a taco and more like a cry for help.</p>
+<p>Serving a walking taco without Fritos&reg;? Might as well put vinyl siding on the White House. Whatever pennies Bloomington North saved on that bag, they lost in credibility. The Cougars deserve better, and so do my taste buds.</p>
+<p>Eat boldly, judge honestly. <span class="redact" aria-label="redacted">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span> has spoken.</p></dd>
+    <dt>Average monthly concession spend</dt><dd>$60</dd>
+    <dt>References</dt><dd>&ldquo;<span class="redact" aria-label="redacted">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span>&rdquo; is the reference</dd>
+    <dt>Resume</dt><dd><img class="exresume" src="example-resume.jpg" width="705" height="800" alt="Photo of a bathroom scale reading 0.0, captioned &quot;Arch enemy&quot;" loading="lazy"></dd>
+  </dl>
+</section>
 </main>
 <script>
 {
