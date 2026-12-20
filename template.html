@@ -193,8 +193,8 @@ const clamp=v=>{v=Math.round(Number(v));return v>=1&&v<=5?v:null};
 const byId=Object.fromEntries(SCHOOLS.map(s=>[s.id,s]));
 const MENUS=/*MENUS*/{}/*ENDM*/;
 const DATA=/*DATA*/[]/*END*/;
-// Likes and fan scores live in Firebase (Firestore + anonymous sign-in). Paste the web app config here; null hides the feature.
-const FB_CONFIG=null;
+// Likes and fan scores live in Firebase (Firestore + anonymous sign-in). null hides the feature.
+const FB_CONFIG={apiKey:"AIzaSyBTQLZVB63xj5wQeD6MPNjDwExW9lP_hjU",authDomain:"concessions-report.firebaseapp.com",projectId:"concessions-report",storageBucket:"concessions-report.firebasestorage.app",messagingSenderId:"634648194321",appId:"1:634648194321:web:ad6a6f308b3233ee5c70b0"};
 const FB_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
 const fan={on:false,agg:{},mine:{},open:null,draft:5,api:null,err:{}};
 let st={sport:"All",county:"All",q:""},reviews=[];const me=null,isOwner=false;
