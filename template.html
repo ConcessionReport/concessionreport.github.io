@@ -112,6 +112,16 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
 .menu-btn{display:inline-block;margin-top:8px;font-size:17px}.mh{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;margin:18px 0 6px}
 table.menu{width:100%;border-collapse:collapse;font-size:17px}table.menu td{padding:8px 0;border-bottom:1px solid var(--line)}table.menu td.pr{text-align:right;white-space:nowrap;font-weight:700;color:var(--redk)}
 .steps{padding-left:1.3em}.steps li{margin:8px 0}
+.fan{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
+.likeb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.likeb .h{color:var(--mute)}.likeb[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}.likeb[aria-pressed=true] .h{color:#fff}
+.likeb:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.fsc b{font-family:Anton,sans-serif;font-weight:400;font-size:18px;color:var(--musk)}
+.ratep{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;flex-basis:100%;margin-top:4px}
+.ratep input[type=range]{flex:1 1 180px;min-height:36px;padding:0;border:0;background:none;accent-color:var(--red)}
+.ratep output{font-family:Anton,sans-serif;font-size:26px;color:var(--ink);min-width:2.4em;text-align:center}
+.ratep .btn{min-height:40px;font-size:15px;padding:0 16px}
+.fmsg{flex-basis:100%;color:var(--redk);font-weight:600}
 </style>
 <script data-goatcounter="https://concessionreport.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -183,6 +193,10 @@ const clamp=v=>{v=Math.round(Number(v));return v>=1&&v<=5?v:null};
 const byId=Object.fromEntries(SCHOOLS.map(s=>[s.id,s]));
 const MENUS=/*MENUS*/{}/*ENDM*/;
 const DATA=/*DATA*/[]/*END*/;
+// Likes and fan scores live in Firebase (Firestore + anonymous sign-in). Paste the web app config here; null hides the feature.
+const FB_CONFIG=null;
+const FB_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
+const fan={on:false,agg:{},mine:{},open:null,draft:5,api:null,err:{}};
 let st={sport:"All",county:"All",q:""},reviews=[];const me=null,isOwner=false;
 
 
@@ -241,7 +255,39 @@ function card(r,inSchool){
   <div class="meta"><span class="pill">${esc(r.sport)}</span>${r.opp?`<span>vs ${esc(r.opp)}</span>`:''}${r.date&&!inSchool?`<span>${esc(fmtDate(r.date))}</span>`:''}${r.name||(typeof names!=='undefined'&&names[r.uid])?`<span>Rated by ${esc(r.name||names[r.uid])}</span>`:''}</div>
   ${r.items.length?`<div class="its">${r.items.map(i=>`<div class="it"><b>${esc(i.name)}</b>${i.score!=null?`<span class="isc">${fx(i.score)}</span>`:''}${i.note?`<span class="inote">${esc(i.note)}</span>`:''}</div>`).join('')}</div>`:''}
   ${r.item?`<p class="item">Must get: ${esc(r.item)}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}
-  ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}</article>`;
+  ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}${fanBar(r)}</article>`;
+}
+function fanBar(r){
+  if(!fan.on)return'';
+  const id=r.rid,a=fan.agg[id]||{likes:0,sum:0,n:0},m=fan.mine[id]||{},liked=!!m.like;
+  const avgS=a.n?fx(a.sum/a.n):null;
+  return `<div class="fan"><button class="likeb" type="button" data-like="${esc(id)}" aria-pressed="${liked}" aria-label="${liked?'Unlike':'Like'} this review${a.likes?', '+a.likes+' like'+(a.likes>1?'s':''):''}"><span class="h" aria-hidden="true">♥</span>${liked?'Liked':'Like'}${a.likes?` · ${a.likes}`:''}</button>
+  <span class="fsc">Fan score ${avgS?`<b>${avgS}</b> (${a.n} rating${a.n>1?'s':''})`:'<b>–</b> no ratings yet'}</span>
+  ${fan.open===id?'':`<button class="lnk" type="button" data-rate="${esc(id)}">${m.score!=null?`Your score ${fx(m.score)} · change`:'Add your score'}</button>`}
+  ${fan.open===id?`<div class="ratep"><label class="sub" for="rg-${esc(id)}">Your score out of 10</label><input id="rg-${esc(id)}" type="range" min="0" max="10" step="0.1" value="${fan.draft}" data-rg="${esc(id)}"><output id="ro-${esc(id)}">${fx(fan.draft)}</output><button class="btn" type="button" data-rsave="${esc(id)}">Save</button><button class="lnk" type="button" data-rcancel>Cancel</button></div>`:''}
+  ${fan.err[id]?`<span class="fmsg" role="status">${esc(fan.err[id])}</span>`:''}</div>`;
+}
+async function fanSave(id,patch){
+  const prev=fan.mine[id]||{like:false,score:null},next={...prev,...patch},a=fan.agg[id]??={likes:0,sum:0,n:0};
+  const apply=(from,to)=>{a.likes+=(to.like?1:0)-(from.like?1:0);if(from.score!=null){a.sum-=from.score;a.n--}if(to.score!=null){a.sum+=to.score;a.n++}fan.mine[id]=to};
+  apply(prev,next);delete fan.err[id];render();
+  try{await fan.api.save(id,next)}catch(e){apply(next,prev);fan.err[id]='Couldn’t save that. Check your connection and try again.';render()}
+}
+async function fanInit(){
+  if(!FB_CONFIG)return;
+  try{
+    const [A,U,F]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(FB_SDK+f)));
+    const app=A.initializeApp(FB_CONFIG),auth=U.getAuth(app),db=F.getFirestore(app);
+    const uid=(auth.currentUser||(await U.signInAnonymously(auth)).user).uid;
+    const snap=await F.getDocs(F.collection(db,'votes'));
+    const known=new Set(reviews.map(r=>r.rid));
+    snap.forEach(d=>{const v=d.data();if(!known.has(v.r))return;const a=fan.agg[v.r]??={likes:0,sum:0,n:0};
+      const sc=typeof v.score==='number'&&v.score>=0&&v.score<=10?v.score:null;
+      if(v.like===true)a.likes++;if(sc!=null){a.sum+=sc;a.n++}
+      if(v.u===uid)fan.mine[v.r]={like:v.like===true,score:sc}});
+    fan.api={save:(id,v)=>{const o={r:id,u:uid,like:!!v.like,at:F.serverTimestamp()};if(v.score!=null)o.score=v.score;return F.setDoc(F.doc(db,'votes',id+'_'+uid),o)}};
+    fan.on=true;render();
+  }catch(e){console.warn('Fan scores unavailable',e)}
 }
 let sheetSchool=null,lastFocus=null;
 function openMenu(id){
@@ -268,6 +314,10 @@ function openSchool(id,refresh){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.like){fanSave(t.dataset.like,{like:!(fan.mine[t.dataset.like]||{}).like});return}
+  if(t.dataset.rate){const m=fan.mine[t.dataset.rate];fan.open=t.dataset.rate;fan.draft=m&&m.score!=null?m.score:5;render();const g=document.getElementById('rg-'+t.dataset.rate);g&&g.focus();return}
+  if(t.dataset.rsave){const id=t.dataset.rsave;fan.open=null;fanSave(id,{score:Math.round(fan.draft*10)/10});return}
+  if(t.dataset.rcancel!==undefined){fan.open=null;render();return}
   if(t.dataset.s){st.sport=t.dataset.s;persist();render()}
   else if(t.dataset.close!==undefined)closeSheet();
   else if(t.dataset.menu)openMenu(t.dataset.menu);
@@ -278,10 +328,12 @@ $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeSheet()});
 $('county').addEventListener('change',e=>{st.county=e.target.value;persist();render()});
 $('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+document.addEventListener('input',e=>{const g=e.target.closest('[data-rg]');if(!g)return;fan.draft=Number(g.value);document.querySelectorAll('[id="ro-'+g.dataset.rg+'"]').forEach(o=>o.textContent=fx(fan.draft));document.querySelectorAll('[data-rg="'+g.dataset.rg+'"]').forEach(x=>{if(x!==g)x.value=g.value})});
 function persist(){try{localStorage.setItem('sbs-f',JSON.stringify({sport:st.sport,county:st.county}))}catch(e){}}
 
 reviews=DATA.map(r=>clean('',String(r.id),{...r,at:Date.parse(r.at)||0})).filter(c=>c&&byId[c.school]);
 render();
+fanInit();
 let deferredPrompt=null;
 const ib=$('installBtn');
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
