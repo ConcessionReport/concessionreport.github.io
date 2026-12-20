@@ -196,7 +196,7 @@ const DATA=/*DATA*/[]/*END*/;
 // Likes and fan scores live in Firebase (Firestore + anonymous sign-in). null hides the feature.
 const FB_CONFIG={apiKey:"AIzaSyBTQLZVB63xj5wQeD6MPNjDwExW9lP_hjU",authDomain:"concessions-report.firebaseapp.com",projectId:"concessions-report",storageBucket:"concessions-report.firebasestorage.app",messagingSenderId:"634648194321",appId:"1:634648194321:web:ad6a6f308b3233ee5c70b0"};
 const FB_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
-const fan={on:false,agg:{},mine:{},open:null,draft:5,api:null,err:{}};
+const fan={on:!!FB_CONFIG,ready:false,fail:'',agg:{},mine:{},open:null,draft:5,api:null,err:{}};
 let st={sport:"All",county:"All",q:""},reviews=[];const me=null,isOwner=false;
 
 
@@ -260,6 +260,8 @@ function card(r,inSchool){
 const fanKey=(r,i)=>r.rid.slice(0,14)+'~'+i.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);
 function fanBar(id){
   if(!fan.on)return'';
+  if(fan.fail)return `<div class="fan"><span>Likes and fan scores couldn’t load (${esc(fan.fail)}). Try reloading the page.</span></div>`;
+  if(!fan.ready)return `<div class="fan"><span>Loading likes and fan scores…</span></div>`;
   const a=fan.agg[id]||{likes:0,sum:0,n:0},m=fan.mine[id]||{},liked=!!m.like;
   const avgS=a.n?fx(a.sum/a.n):null;
   return `<div class="fan"><button class="likeb" type="button" data-like="${esc(id)}" aria-pressed="${liked}" aria-label="${liked?'Unlike':'Like'} this item review${a.likes?', '+a.likes+' like'+(a.likes>1?'s':''):''}"><span class="h" aria-hidden="true">♥</span>${liked?'Liked':'Like'}${a.likes?` · ${a.likes}`:''}</button>
@@ -287,8 +289,8 @@ async function fanInit(){
       if(v.like===true)a.likes++;if(sc!=null){a.sum+=sc;a.n++}
       if(v.u===uid)fan.mine[v.r]={like:v.like===true,score:sc}});
     fan.api={save:(id,v)=>{const o={r:id,u:uid,like:!!v.like,at:F.serverTimestamp()};if(v.score!=null)o.score=v.score;return F.setDoc(F.doc(db,'votes',id+'_'+uid),o)}};
-    fan.on=true;render();
-  }catch(e){console.warn('Fan scores unavailable',e)}
+    fan.ready=true;render();
+  }catch(e){console.warn('Fan scores unavailable',e);fan.fail=String(e&&(e.code||e.message)||e).slice(0,120);render()}
 }
 let sheetSchool=null,lastFocus=null;
 function openMenu(id){
