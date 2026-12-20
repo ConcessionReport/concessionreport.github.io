@@ -112,7 +112,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;font-weight:700
 .menu-btn{display:inline-block;margin-top:8px;font-size:17px}.mh{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;margin:18px 0 6px}
 table.menu{width:100%;border-collapse:collapse;font-size:17px}table.menu td{padding:8px 0;border-bottom:1px solid var(--line)}table.menu td.pr{text-align:right;white-space:nowrap;font-weight:700;color:var(--redk)}
 .steps{padding-left:1.3em}.steps li{margin:8px 0}
-.fan{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
+.fan{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0 10px;padding-top:6px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}
 .likeb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
 .likeb .h{color:var(--mute)}.likeb[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}.likeb[aria-pressed=true] .h{color:#fff}
 .likeb:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
@@ -253,15 +253,16 @@ function card(r,inSchool){
   const mine=me&&r.uid===me,can=mine||isOwner;
   return `<article class="rv"><div class="head"><b>${inSchool?(r.date?esc(fmtDate(r.date)):'Visit'):esc(schoolName(r.school))}</b>${r.overall!=null?`<span><b class="isc">${fx(r.overall)}</b> overall</span>`:''}</div>
   <div class="meta"><span class="pill">${esc(r.sport)}</span>${r.opp?`<span>vs ${esc(r.opp)}</span>`:''}${r.date&&!inSchool?`<span>${esc(fmtDate(r.date))}</span>`:''}${r.name||(typeof names!=='undefined'&&names[r.uid])?`<span>Rated by ${esc(r.name||names[r.uid])}</span>`:''}</div>
-  ${r.items.length?`<div class="its">${r.items.map(i=>`<div class="it"><b>${esc(i.name)}</b>${i.score!=null?`<span class="isc">${fx(i.score)}</span>`:''}${i.note?`<span class="inote">${esc(i.note)}</span>`:''}</div>`).join('')}</div>`:''}
+  ${r.items.length?`<div class="its">${r.items.map(i=>`<div class="it"><b>${esc(i.name)}</b>${i.score!=null?`<span class="isc">${fx(i.score)}</span>`:''}${i.note?`<span class="inote">${esc(i.note)}</span>`:''}${fanBar(fanKey(r,i))}</div>`).join('')}</div>`:''}
   ${r.item?`<p class="item">Must get: ${esc(r.item)}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}
-  ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}${fanBar(r)}</article>`;
+  ${can?`<div style="display:flex;gap:14px;margin-top:4px">${mine?`<button class="lnk" type="button" data-edit="${esc(r.rid)}">Edit</button>`:''}<button class="lnk" type="button" data-del="${esc(r.uid)}|${esc(r.rid)}">Delete</button></div>`:''}</article>`;
 }
-function fanBar(r){
+const fanKey=(r,i)=>r.rid.slice(0,14)+'~'+i.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);
+function fanBar(id){
   if(!fan.on)return'';
-  const id=r.rid,a=fan.agg[id]||{likes:0,sum:0,n:0},m=fan.mine[id]||{},liked=!!m.like;
+  const a=fan.agg[id]||{likes:0,sum:0,n:0},m=fan.mine[id]||{},liked=!!m.like;
   const avgS=a.n?fx(a.sum/a.n):null;
-  return `<div class="fan"><button class="likeb" type="button" data-like="${esc(id)}" aria-pressed="${liked}" aria-label="${liked?'Unlike':'Like'} this review${a.likes?', '+a.likes+' like'+(a.likes>1?'s':''):''}"><span class="h" aria-hidden="true">♥</span>${liked?'Liked':'Like'}${a.likes?` · ${a.likes}`:''}</button>
+  return `<div class="fan"><button class="likeb" type="button" data-like="${esc(id)}" aria-pressed="${liked}" aria-label="${liked?'Unlike':'Like'} this item review${a.likes?', '+a.likes+' like'+(a.likes>1?'s':''):''}"><span class="h" aria-hidden="true">♥</span>${liked?'Liked':'Like'}${a.likes?` · ${a.likes}`:''}</button>
   <span class="fsc">Fan score ${avgS?`<b>${avgS}</b> (${a.n} rating${a.n>1?'s':''})`:'<b>–</b> no ratings yet'}</span>
   ${fan.open===id?'':`<button class="lnk" type="button" data-rate="${esc(id)}">${m.score!=null?`Your score ${fx(m.score)} · change`:'Add your score'}</button>`}
   ${fan.open===id?`<div class="ratep"><label class="sub" for="rg-${esc(id)}">Your score out of 10</label><input id="rg-${esc(id)}" type="range" min="0" max="10" step="0.1" value="${fan.draft}" data-rg="${esc(id)}"><output id="ro-${esc(id)}">${fx(fan.draft)}</output><button class="btn" type="button" data-rsave="${esc(id)}">Save</button><button class="lnk" type="button" data-rcancel>Cancel</button></div>`:''}
@@ -280,7 +281,7 @@ async function fanInit(){
     const app=A.initializeApp(FB_CONFIG),auth=U.getAuth(app),db=F.getFirestore(app);
     const uid=(auth.currentUser||(await U.signInAnonymously(auth)).user).uid;
     const snap=await F.getDocs(F.collection(db,'votes'));
-    const known=new Set(reviews.map(r=>r.rid));
+    const known=new Set(reviews.flatMap(r=>r.items.map(i=>fanKey(r,i))));
     snap.forEach(d=>{const v=d.data();if(!known.has(v.r))return;const a=fan.agg[v.r]??={likes:0,sum:0,n:0};
       const sc=typeof v.score==='number'&&v.score>=0&&v.score<=10?v.score:null;
       if(v.like===true)a.likes++;if(sc!=null){a.sum+=sc;a.n++}
